@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../Wix/PublishSettings.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <Version>1.0.0</Version>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Services/MsiUpdateService.cs" Link="MsiUpdateService.cs" />
+    <AssemblyMetadata Include="UpdateRepositoryUrl" Value="$(PublishRepositoryUrl)" />
+    <AssemblyMetadata Include="UpdateUpgradeCode" Value="$(PublishUpgradeCode)" />
+    <AssemblyMetadata Include="UpdateRegistryKey" Value="$(PublishRegistryKey)" />
+    <AssemblyMetadata Include="UpdateEnabled" Value="$(PublishUpdatesEnabled)" />
+    <AssemblyMetadata Include="UpdateRequireSignature" Value="$(PublishRequireSignedUpdates)" />
+    <AssemblyMetadata Include="UpdateSignerThumbprint" Value="$(PublishSignerThumbprint)" />
+    <AssemblyMetadata Include="TestMsiDirectory" Value="$([System.IO.Path]::GetFullPath('$(PublishOutputRoot)msi'))" />
+    <AssemblyMetadata Include="TestMsiFileName" Value="$(PublishMsiFileName)" />
+    <AssemblyMetadata Include="TestMsiVersion" Value="$(PublishVersion)" />
+  </ItemGroup>
+</Project>

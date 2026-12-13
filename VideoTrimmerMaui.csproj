@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="Wix\PublishSettings.props" />
+  <PropertyGroup>
+    <TargetFramework>$(PublishTargetFramework)</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>VideoTrimmerMaui</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <WindowsPackageType>None</WindowsPackageType>
+    <MauiVersion>10.0.20</MauiVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationTitle>$(PublishProductName)</ApplicationTitle>
+    <ApplicationId>com.videotrimmermaui.videotrimmer</ApplicationId>
+    <ApplicationDisplayVersion>$(PublishVersion)</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <Version>$(PublishVersion)</Version>
+    <AssemblyName>$([System.IO.Path]::GetFileNameWithoutExtension('$(PublishExecutableName)'))</AssemblyName>
+    <BuildMsi Condition="'$(BuildMsi)' == ''">$(PublishBuildMsi)</BuildMsi>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Tests\**\*.cs" />
+    <EmbeddedResource Remove="Tests\**\*" />
+    <None Remove="Tests\**\*" />
+    <Compile Remove="Wix\**\*.cs" />
+    <EmbeddedResource Remove="Wix\**\*;artifacts\**\*" />
+    <None Remove="artifacts\**\*" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" />
+    <None Update="ffmpeg.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="ffprobe.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="Exists('ffprobe.exe')" />
+    <None Update="Wix\Apply-Update.ps1" TargetPath="Apply-Update.ps1" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <AssemblyMetadata Include="UpdateRepositoryUrl" Value="$(PublishRepositoryUrl)" />
+    <AssemblyMetadata Include="UpdateUpgradeCode" Value="$(PublishUpgradeCode)" />
+    <AssemblyMetadata Include="UpdateRegistryKey" Value="$(PublishRegistryKey)" />
+    <AssemblyMetadata Include="UpdateEnabled" Value="$(PublishUpdatesEnabled)" />
+    <AssemblyMetadata Include="UpdateRequireSignature" Value="$(PublishRequireSignedUpdates)" />
+    <AssemblyMetadata Include="UpdateSignerThumbprint" Value="$(PublishSignerThumbprint)" />
+  </ItemGroup>
+  <Target Name="BuildReleaseMsi" AfterTargets="Build"
+          Condition="'$(Configuration)' == 'Release' and '$(BuildMsi)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <Exec Command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\Wix\Build-Installer.ps1&quot; -Version &quot;$(PublishVersion)&quot;" />
+  </Target>
+</Project>

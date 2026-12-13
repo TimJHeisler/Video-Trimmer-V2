@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="VideoTrimmerMaui.MainPage" BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#0F172A}" Title="Video Trimmer">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DCE5F0, Dark=#334155}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#162339, Dark=#F1F5F9}" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="MinimumHeightRequest" Value="36" />
+        </Style>
+        <Style x:Key="EntryBase" TargetType="Entry">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F8FAFC, Dark=#111827}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#162339, Dark=#F1F5F9}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="MinimumHeightRequest" Value="36" />
+        </Style>
+        <Style TargetType="Entry" BasedOn="{StaticResource EntryBase}" />
+        <Style TargetType="Picker">
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F8FAFC, Dark=#111827}" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#162339, Dark=#F1F5F9}" />
+            <Setter Property="TitleColor" Value="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="MinimumHeightRequest" Value="36" />
+        </Style>
+        <Style TargetType="Slider">
+            <Setter Property="MinimumTrackColor" Value="#2563EB" />
+            <Setter Property="MaximumTrackColor" Value="{AppThemeBinding Light=#CBD5E1, Dark=#475569}" />
+            <Setter Property="ThumbColor" Value="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="WidthRequest" Value="32" />
+            <Setter Property="HeightRequest" Value="32" />
+            <Setter Property="MinimumWidthRequest" Value="0" />
+            <Setter Property="MinimumHeightRequest" Value="0" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="Heading" TargetType="Label">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#162339, Dark=#F1F5F9}" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+        <Style x:Key="Time" TargetType="Entry" BasedOn="{StaticResource EntryBase}">
+            <Setter Property="WidthRequest" Value="48" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+            <Setter Property="Keyboard" Value="Numeric" />
+            <Setter Property="MaxLength" Value="2" />
+            <Setter Property="Text" Value="00" />
+        </Style>
+        <Style TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light=#DCE5F0, Dark=#334155}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}" />
+            <Setter Property="Padding" Value="14,12" />
+        </Style>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16,12" RowSpacing="12">
+        <Grid x:Name="Toolbar" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+            <HorizontalStackLayout Spacing="12">
+                <Label Text="Video Trimmer" TextColor="{AppThemeBinding Light=#162339, Dark=#F1F5F9}" FontSize="22" FontAttributes="Bold" Margin="0,0,10,0" />
+                <Button x:Name="TrimTab" Text="Trim Video" Clicked="TrimTabClicked" />
+                <Button x:Name="CombineTab" Text="Combine Video" Clicked="CombineTabClicked" />
+            </HorizontalStackLayout>
+            <HorizontalStackLayout x:Name="Tools" Grid.Column="1" Spacing="12" HorizontalOptions="End">
+                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                    <Label Text="Dark mode" />
+                    <Switch x:Name="DarkMode" SemanticProperties.Description="Dark mode" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <Button x:Name="UpdateButton" Text="Check for updates" Clicked="CheckForUpdatesClicked" />
+                <Button Text="Restart app" Clicked="RestartClicked" />
+            </HorizontalStackLayout>
+        </Grid>
+        <ScrollView x:Name="TrimWorkspace" Grid.Row="1">
+            <Grid x:Name="TrimContent" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+                <Grid x:Name="TrimHeader" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Button Text="Choose video" Clicked="ChooseVideoClicked" />
+                    <Border x:Name="TrimDrop" Grid.Column="1" BackgroundColor="{AppThemeBinding Light=#E0EDFF, Dark=#172540}" Padding="12,6">
+                        <Label x:Name="VideoPath" Text="Drop a video here" TextColor="{AppThemeBinding Light=#174DA6, Dark=#93C5FD}" LineBreakMode="MiddleTruncation" />
+                    </Border>
+                    <Label x:Name="DurationLabel" Grid.Column="2" Text="Duration: --" />
+                </Grid>
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Grid.Column="0">
+                        <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Start Preview" Style="{StaticResource Heading}" />
+                                <Label x:Name="StartTimeLabel" Grid.Column="1" Text="00:00:00" />
+                            </Grid>
+                            <Grid Grid.Row="1" BackgroundColor="#030712">
+                                <Label x:Name="StartPlaceholder" Text="Choose a video to preview" TextColor="#CBD5E1" HorizontalOptions="Center" />
+                                <Image x:Name="StartPreview" Aspect="AspectFit" />
+                            </Grid>
+                            <Slider Grid.Row="2" x:Name="StartSlider" Maximum="1" ValueChanged="StartSliderChanged" SemanticProperties.Description="Trim start position" />
+                            <HorizontalStackLayout Grid.Row="3" Spacing="8" HorizontalOptions="Center">
+                                <Entry x:Name="FromHH" Style="{StaticResource Time}" SemanticProperties.Description="Start hours" Unfocused="TimeCommitted" Completed="TimeCompleted" />
+                                <Label Text="h" />
+                                <Entry x:Name="FromMM" Style="{StaticResource Time}" SemanticProperties.Description="Start minutes" Unfocused="TimeCommitted" Completed="TimeCompleted" />
+                                <Label Text="m" />
+                                <Entry x:Name="FromSS" Style="{StaticResource Time}" SemanticProperties.Description="Start seconds" Unfocused="TimeCommitted" Completed="TimeCompleted" />
+                                <Label Text="s" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="1">
+                        <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="End Preview" Style="{StaticResource Heading}" />
+                                <Label x:Name="EndTimeLabel" Grid.Column="1" Text="00:00:00" />
+                            </Grid>
+                            <Grid Grid.Row="1" BackgroundColor="#030712">
+                                <Label x:Name="EndPlaceholder" Text="Choose a video to preview" TextColor="#CBD5E1" HorizontalOptions="Center" />
+                                <Image x:Name="EndPreview" Aspect="AspectFit" />
+                            </Grid>
+                            <Slider Grid.Row="2" x:Name="EndSlider" Maximum="1" ValueChanged="EndSliderChanged" SemanticProperties.Description="Trim end position" />
+                            <HorizontalStackLayout Grid.Row="3" Spacing="8" HorizontalOptions="Center">
+                                <Entry x:Name="ToHH" Style="{StaticResource Time}" SemanticProperties.Description="End hours" Unfocused="TimeCommitted" Completed="TimeCompleted" />
+                                <Label Text="h" />
+                                <Entry x:Name="ToMM" Style="{StaticResource Time}" SemanticProperties.Description="End minutes" Unfocused="TimeCommitted" Completed="TimeCompleted" />
+                                <Label Text="m" />
+                                <Entry x:Name="ToSS" Style="{StaticResource Time}" SemanticProperties.Description="End seconds" Unfocused="TimeCommitted" Completed="TimeCompleted" />
+                                <Label Text="s" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </Grid>
+                <Border Grid.Row="2">
+                    <VerticalStackLayout x:Name="TrimSettings" Spacing="10">
+                        <Grid ColumnDefinitions="1.6*,*,1.2*" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="4">
+                            <Label Text="Export profile" />
+                            <Label Grid.Column="1" Text="Reframe" />
+                            <Label Grid.Column="2" Text="Quality" />
+                            <Picker x:Name="ExportProfile" Grid.Row="1" Title="Export profile" />
+                            <Picker x:Name="Reframe" Grid.Column="1" Grid.Row="1" />
+                            <Picker x:Name="TrimQuality" Grid.Column="2" Grid.Row="1" />
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                            <Label Text="Output folder" />
+                            <Entry x:Name="OutputFolder" Grid.Column="1" Text="C:\temp" />
+                            <Button Grid.Column="2" Text="Choose folder" Clicked="ChooseFolderClicked" />
+                            <Button Grid.Column="3" Text="Trim Video" BackgroundColor="#2563EB" TextColor="White" Clicked="TrimClicked" />
+                        </Grid>
+                        <Label x:Name="TrimStatus" TextColor="{AppThemeBinding Light=#162339, Dark=#F1F5F9}" LineBreakMode="MiddleTruncation" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </ScrollView>
+        <ScrollView x:Name="CombineWorkspace" Grid.Row="1" IsVisible="False">
+            <Grid x:Name="CombineContent" RowDefinitions="Auto,*,Auto,Auto,Auto" RowSpacing="10">
+                <Grid x:Name="CombineHeader" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Button Text="Add videos" Clicked="AddVideosClicked" />
+                    <Border x:Name="CombineDrop" Grid.Column="1" BackgroundColor="{AppThemeBinding Light=#E0EDFF, Dark=#172540}" Padding="12,6">
+                        <Label Text="Drop videos or a folder here" TextColor="{AppThemeBinding Light=#174DA6, Dark=#93C5FD}" HorizontalTextAlignment="Center" />
+                    </Border>
+                </Grid>
+                <Border Grid.Row="1" BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#111827}" Padding="4">
+                    <CollectionView x:Name="ClipList" SelectionMode="Single" SemanticProperties.Description="Video clips in playback order">
+                        <CollectionView.EmptyView><Label Text="Add videos to combine them in playback order" HorizontalOptions="Center" Margin="18" /></CollectionView.EmptyView>
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Grid Padding="12,10" ColumnDefinitions="*">
+                                    <Label Text="{Binding .}" TextColor="{AppThemeBinding Light=#162339, Dark=#F1F5F9}" LineBreakMode="MiddleTruncation" />
+                                </Grid>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+
+                </Border>
+                <HorizontalStackLayout Grid.Row="2" x:Name="ClipActions" Spacing="12">
+                    <Button Text="Move up" Clicked="MoveUpClicked" />
+                    <Button Text="Move down" Clicked="MoveDownClicked" />
+                    <Button Text="Remove selected" Clicked="RemoveClipClicked" />
+                    <Button Text="Clear" Clicked="ClearClipsClicked" />
+                </HorizontalStackLayout>
+                <Border Grid.Row="3">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid x:Name="MergeOptionsPanel" ColumnDefinitions="1.5*,0.8*,1.2*,2*" ColumnSpacing="12">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="Resolution" />
+                                <Picker x:Name="MergeResolution" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="FPS" />
+                                <Picker x:Name="MergeFps" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="2" Spacing="4">
+                                <Label Text="Quality" />
+                                <Picker x:Name="MergeQuality" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="3" Spacing="4">
+                                <Label Text="Encoder" />
+                                <Picker x:Name="MergeEncoder" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <VerticalStackLayout x:Name="MusicPanel" Spacing="10">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <Button Text="Choose music" Clicked="ChooseMusicClicked" />
+                                <Entry x:Name="MusicPath" Grid.Column="1" IsReadOnly="True" Placeholder="No background music selected" />
+                                <Button Grid.Column="2" Text="Clear" Clicked="ClearMusicClicked" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16">
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                    <Label Text="Music level" />
+                                    <Slider Grid.Column="1" x:Name="MusicVolume" Maximum="200" Value="30" ValueChanged="MusicVolumeChanged" />
+                                    <Label Grid.Column="2" x:Name="MusicVolumeLabel" Text="30%" WidthRequest="45" />
+                                </Grid>
+                                <HorizontalStackLayout x:Name="AudioOptions" Grid.Column="1" Spacing="6">
+                                    <CheckBox x:Name="ReplaceAudio" Color="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" /><Label Text="Replace source audio" Margin="0,0,12,0" />
+                                    <CheckBox x:Name="OpenOutput" Color="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" IsChecked="True" /><Label Text="Open merged file when done" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+                <Grid Grid.Row="4" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <Label x:Name="MergeStatus" TextColor="{AppThemeBinding Light=#162339, Dark=#F1F5F9}" LineBreakMode="MiddleTruncation" />
+                    <Button Grid.Column="1" Text="Merge Videos" BackgroundColor="#2563EB" TextColor="White" Clicked="MergeClicked" />
+                </Grid>
+            </Grid>
+        </ScrollView>
+        <Grid x:Name="OperationPanel" Grid.Row="2" IsVisible="False" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <ActivityIndicator x:Name="BusyIndicator" Color="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" IsRunning="True" />
+            <ProgressBar x:Name="OperationProgress" Grid.Column="1" ProgressColor="#2563EB" VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="Cancel" Clicked="CancelClicked" />
+        </Grid>
+    </Grid>
+</ContentPage>

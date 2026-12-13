@@ -1,0 +1,32 @@
+<Project>
+  <!-- Edit release/install/update settings here. Never change UpgradeCode after shipping. -->
+  <PropertyGroup>
+    <PublishProductName>Video Trimmer</PublishProductName>
+    <PublishManufacturer>Tim Heisler</PublishManufacturer>
+    <PublishVersion Condition="'$(PublishVersion)' == ''">1.0.0</PublishVersion>
+    <PublishUpgradeCode>75E1DAEC-2A52-44D4-AE6F-90C22CF13135</PublishUpgradeCode>
+    <PublishExecutableName>VideoTrimmerMaui.exe</PublishExecutableName>
+    <PublishInstallFolderName>Video Trimmer</PublishInstallFolderName>
+    <PublishRegistryKey>Software\TimJHeisler\VideoTrimmer</PublishRegistryKey>
+    <PublishRepositoryUrl>https://github.com/TimJHeisler/VideoTrimmer</PublishRepositoryUrl>
+    <PublishAssetPrefix>VideoTrimmer</PublishAssetPrefix>
+    <PublishReleaseNotes>Video Trimmer release.</PublishReleaseNotes>
+    <PublishMinSupportedVersion>0.0.0</PublishMinSupportedVersion>
+    <PublishTargetFramework>net10.0-windows10.0.19041.0</PublishTargetFramework>
+    <PublishRuntimeIdentifier>win-x64</PublishRuntimeIdentifier>
+    <PublishSelfContained>true</PublishSelfContained>
+    <PublishWindowsAppSDKSelfContained>true</PublishWindowsAppSDKSelfContained>
+    <PublishCreateStartMenuShortcut>true</PublishCreateStartMenuShortcut>
+    <PublishCreateDesktopShortcut>true</PublishCreateDesktopShortcut>
+    <PublishUpdatesEnabled>true</PublishUpdatesEnabled>
+    <!-- Unsigned local builds work. For distribution set both signing flags true and a trusted certificate thumbprint. -->
+    <PublishSignArtifacts>false</PublishSignArtifacts>
+    <PublishRequireSignedUpdates>false</PublishRequireSignedUpdates>
+    <PublishSignerThumbprint></PublishSignerThumbprint>
+    <PublishTimestampUrl>http://timestamp.digicert.com</PublishTimestampUrl>
+    <PublishWixVersion>5.0.2</PublishWixVersion>
+    <PublishBuildMsi>true</PublishBuildMsi>
+    <PublishOutputRoot>$(MSBuildThisFileDirectory)..\artifacts\</PublishOutputRoot>
+    <PublishMsiFileName>$(PublishAssetPrefix)-$(PublishVersion)-x64.msi</PublishMsiFileName>
+  </PropertyGroup>
+</Project>

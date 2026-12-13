@@ -1,0 +1,23 @@
+<Project>
+  <Import Project="PublishSettings.props" />
+  <Import Project="Sdk.props" Sdk="WixToolset.Sdk" Version="$(PublishWixVersion)" />
+  <PropertyGroup>
+    <OutputType>Package</OutputType>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <OutputName>$([System.IO.Path]::GetFileNameWithoutExtension('$(PublishMsiFileName)'))</OutputName>
+    <OutputPath>$(PublishOutputRoot)msi\</OutputPath>
+    <PublishDirectory Condition="'$(PublishDirectory)' == ''">$(PublishOutputRoot)publish</PublishDirectory>
+    <DefineConstants>$(DefineConstants);PublishDirectory=$(PublishDirectory);PublishProductName=$(PublishProductName);PublishManufacturer=$(PublishManufacturer);PublishVersion=$(PublishVersion);PublishUpgradeCode=$(PublishUpgradeCode);PublishExecutableName=$(PublishExecutableName);PublishInstallFolderName=$(PublishInstallFolderName);PublishRegistryKey=$(PublishRegistryKey);PublishCreateStartMenuShortcut=$(PublishCreateStartMenuShortcut);PublishCreateDesktopShortcut=$(PublishCreateDesktopShortcut)</DefineConstants>
+    <!-- Harvested files live under a per-user directory. WiX's generated file
+         key paths trigger these per-user ICE advisories; HKCU registration and
+         shortcut components below have explicit registry key paths. ICE03 is
+         also suppressed because runtime resource DLLs carry language metadata
+         (including neutral/pseudo locales) outside MSI's legacy language rules. -->
+    <SuppressIces>$(SuppressIces);ICE03;ICE38;ICE64;ICE91</SuppressIces>
+  </PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="WixToolset.Sdk" Version="$(PublishWixVersion)" />
+  <Target Name="ValidatePublishPayload" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('$(PublishDirectory)\$(PublishExecutableName)')" Text="Publish payload is missing. Run Wix\Build-Installer.ps1 first or pass PublishDirectory containing the complete self-contained publish." />
+    <Error Condition="'$(PublishRuntimeIdentifier)' != 'win-x64'" Text="This installer requires PublishRuntimeIdentifier=win-x64." />
+  </Target>
+</Project>

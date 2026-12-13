@@ -1,0 +1,57 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="$(var.PublishProductName)" Manufacturer="$(var.PublishManufacturer)"
+           Version="$(var.PublishVersion)" UpgradeCode="$(var.PublishUpgradeCode)"
+           Scope="perUser" InstallerVersion="500" Compressed="yes">
+    <MajorUpgrade Schedule="afterInstallInitialize" DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <!-- Do not automatically shut down/restart or launch the application. -->
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="$(var.PublishInstallFolderName)">
+          <Component Id="InstallRegistration" Guid="*" Bitness="always64">
+            <RegistryValue Root="HKCU" Key="$(var.PublishRegistryKey)" Name="InstallLocation"
+                           Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
+            <RegistryValue Root="HKCU" Key="$(var.PublishRegistryKey)" Name="Version"
+                           Type="string" Value="[ProductVersion]" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <?if $(var.PublishCreateStartMenuShortcut) = true ?>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="*" Bitness="always64">
+        <Shortcut Id="StartMenuLink" Name="$(var.PublishProductName)"
+                  Target="[INSTALLFOLDER]$(var.PublishExecutableName)" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="$(var.PublishRegistryKey)" Name="StartMenuShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <?endif?>
+    <?if $(var.PublishCreateDesktopShortcut) = true ?>
+    <StandardDirectory Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="*" Bitness="always64">
+        <Shortcut Id="DesktopLink" Name="$(var.PublishProductName)"
+                  Target="[INSTALLFOLDER]$(var.PublishExecutableName)" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="$(var.PublishRegistryKey)" Name="DesktopShortcut"
+                       Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <?endif?>
+    <Feature Id="MainFeature" Title="$(var.PublishProductName)" Level="1">
+      <ComponentGroupRef Id="PublishedFiles" />
+      <ComponentRef Id="InstallRegistration" />
+      <?if $(var.PublishCreateStartMenuShortcut) = true ?>
+      <ComponentRef Id="StartMenuShortcut" />
+      <?endif?>
+      <?if $(var.PublishCreateDesktopShortcut) = true ?>
+      <ComponentRef Id="DesktopShortcut" />
+      <?endif?>
+    </Feature>
+  </Package>
+  <Fragment>
+    <ComponentGroup Id="PublishedFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDirectory)\**" />
+    </ComponentGroup>
+  </Fragment>
+</Wix>
